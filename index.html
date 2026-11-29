@@ -1,132 +1,401 @@
 
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cricket Live Hub</title>
+
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#07110d;color:#f3fff6}
-header{padding:18px 7%;display:flex;justify-content:space-between;
-align-items:center;background:#0b1912;border-bottom:1px solid #1d3828}
-.logo{font-size:23px;font-weight:bold;color:#35e67b}
-nav a{color:#d5e8da;text-decoration:none;margin-left:20px}
-.hero{padding:40px 7%;background:linear-gradient(120deg,#103b24,#07110d)}
-.hero h1{font-size:36px;margin-bottom:10px}
-.hero p{color:#a9c3b1}
-.container{padding:25px 7%}
-.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
-.tabs button{background:#13251a;color:white;border:1px solid #294534;
-padding:10px 18px;border-radius:25px;cursor:pointer}
-.tabs button.active{background:#25c765;color:#06140b}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
-.card{background:#102017;border:1px solid #24442e;border-radius:15px;padding:20px}
-.card-top{display:flex;justify-content:space-between;color:#9bb5a2;font-size:13px}
-.live{color:#ff5c5c;font-weight:bold}
-.teams{display:flex;justify-content:space-between;align-items:center;margin:22px 0}
-.team{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:bold}
-.flag{font-size:27px}
-.score{font-size:20px;font-weight:bold;text-align:right}
-.status{font-size:13px;color:#8fba9d;margin-top:10px}
-.card-bottom{border-top:1px solid #294333;margin-top:15px;padding-top:12px;
-color:#b3c7b8;font-size:13px}
-.section-title{margin-bottom:8px;font-size:23px}
-footer{text-align:center;padding:30px;color:#829688}
-@media(max-width:600px){
- header{padding:16px 5%}nav a{margin-left:8px;font-size:13px}
- .hero{padding:30px 5%}.hero h1{font-size:27px}
- .container{padding:22px 5%}.grid{grid-template-columns:1fr}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #07130c;
+  color: white;
+}
+
+header {
+  background: #10271a;
+  padding: 20px;
+  text-align: center;
+  border-bottom: 2px solid #25c765;
+}
+
+header h1 {
+  color: #25c765;
+  margin: 0;
+}
+
+header p {
+  color: #bbb;
+}
+
+.hero {
+  padding: 25px 15px;
+  text-align: center;
+  background: linear-gradient(135deg, #0c2917, #07130c);
+}
+
+.hero h2 {
+  font-size: 28px;
+}
+
+.hero span {
+  color: #25c765;
+}
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px;
+  flex-wrap: wrap;
+}
+
+.tabs button {
+  background: #183322;
+  color: white;
+  border: 1px solid #285a39;
+  padding: 12px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.tabs button.active {
+  background: #25c765;
+  color: black;
+  font-weight: bold;
+}
+
+#matches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 15px;
+  padding: 20px;
+}
+
+.card {
+  background: #102017;
+  border: 1px solid #23432d;
+  padding: 18px;
+  border-radius: 15px;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  color: #aaa;
+}
+
+.live {
+  color: #ff4545;
+  font-weight: bold;
+}
+
+.upcoming {
+  color: #ffcb50;
+  font-weight: bold;
+}
+
+.finished {
+  color: #aaa;
+  font-weight: bold;
+}
+
+.teams {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.score {
+  text-align: right;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.status {
+  margin-top: 15px;
+  color: #25c765;
+}
+
+.card-bottom {
+  color: #aaa;
+  margin-top: 10px;
+}
+
+.watch-btn {
+  width: 100%;
+  margin-top: 15px;
+  padding: 13px;
+  background: #25c765;
+  color: #06140b;
+  border: 0;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.watch-btn:hover {
+  background: #42e580;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #888;
+}
+
+/* Video Player */
+#livePlayer {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.96);
+  z-index: 9999;
+  padding: 15px;
+  overflow-y: auto;
+}
+
+.player-box {
+  max-width: 850px;
+  margin: 25px auto;
+  background: #102017;
+  padding: 20px;
+  border-radius: 15px;
+}
+
+.close-btn {
+  background: #ff4545;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#videoLink {
+  width: 100%;
+  padding: 13px;
+  margin: 12px 0;
+  border-radius: 8px;
+  border: 1px solid #31543b;
+  background: #07130c;
+  color: white;
+}
+
+#videoArea video,
+#videoArea iframe {
+  width: 100%;
+  margin-top: 15px;
+  border-radius: 12px;
+}
+
+@media(max-width:600px) {
+  .teams {
+    font-size: 15px;
+  }
 }
 </style>
 </head>
+
 <body>
 
 <header>
-  <div class="logo">🏏 Cricket Live Hub</div>
-  <nav>
-    <a href="#">Home</a>
-    <a href="#matches">Matches</a>
-  </nav>
+  <h1>🏏 Cricket Live Hub</h1>
+  <p>Cricket Scores • Matches • Updates</p>
 </header>
 
-<section class="hero">
-  <h1>Cricket का पूरा रोमांच!</h1>
-  <p>Live scores, मैच अपडेट और क्रिकेट की दुनिया की खबरें।</p>
-</section>
+<div class="hero">
+  <h2>Welcome to <span>Cricket Live Hub</span></h2>
+  <p>Cricket matches ek hi jagah dekho</p>
+</div>
 
-<main class="container" id="matches">
-  <h2 class="section-title">🏆 मैच सेंटर</h2>
-  <div class="tabs">
-    <button class="active" onclick="filterMatches('all',this)">सभी मैच</button>
-    <button onclick="filterMatches('live',this)">लाइव</button>
-    <button onclick="filterMatches('upcoming',this)">आने वाले</button>
-    <button onclick="filterMatches('finished',this)">समाप्त</button>
+<div class="tabs">
+  <button class="active" onclick="filterMatches('all',this)">सभी मैच</button>
+  <button onclick="filterMatches('live',this)">🔴 लाइव</button>
+  <button onclick="filterMatches('upcoming',this)">आने वाले</button>
+  <button onclick="filterMatches('finished',this)">समाप्त</button>
+</div>
+
+<div id="matches"></div>
+
+<footer>
+  Cricket Live Hub © 2026
+</footer>
+
+<!-- Video Player Popup -->
+<div id="livePlayer">
+  <div class="player-box">
+    <button class="close-btn" onclick="closeLiveMatch()">✖ बंद करें</button>
+
+    <h2>🏏 Live Cricket Player</h2>
+
+    <p>Authorized YouTube Embed ya MP4 video link daalo:</p>
+
+    <input id="videoLink" type="text"
+    placeholder="YouTube Embed / MP4 link">
+
+    <button class="watch-btn" onclick="playLiveVideo()">
+      ▶ वीडियो चलाएँ
+    </button>
+
+    <div id="videoArea"></div>
+
+    <p style="color:#aaa">
+      केवल अधिकृत वीडियो लिंक इस्तेमाल करें।
+    </p>
   </div>
-  <div class="grid" id="matchGrid"></div>
-</main>
-
-<footer>Cricket Live Hub © 2026 | क्रिकेट के लिए ❤️</footer>
+</div>
 
 <script>
 const matches = [
- {
-  type:"live",tournament:"Demo • T20 Match",
-  a:"🇮🇳 IND",b:"🇦🇺 AUS",sa:"185/5",sb:"142/7",
-  over:"18.2 Overs",status:"डेमो स्कोर • भारत बल्लेबाजी कर रहा है"
- },
- {
-  type:"upcoming",tournament:"Demo • ODI Match",
-  a:"🇮🇳 IND",b:"🇿🇦 SA",sa:"-/-",sb:"-/-",
-  over:"कल • 2:00 PM",status:"मैच शुरू होने का इंतज़ार"
- },
- {
-  type:"finished",tournament:"Demo • T20 Match",
-  a:"🇮🇳 IND",b:"🇵🇰 PAK",sa:"168/6",sb:"150/9",
-  over:"20 Overs",status:"डेमो परिणाम • भारत 18 रन से जीता"
- },
- {
-  type:"upcoming",tournament:"Demo • T20 Match",
-  a:"🇬🇧 ENG",b:"🇳🇿 NZ",sa:"-/-",sb:"-/-",
-  over:"28 नवंबर • 7:30 PM",status:"आने वाला मैच"
- }
+  {
+    type: "live",
+    team1: "🇮🇳 India",
+    team2: "🇦🇺 Australia",
+    score1: "185/5",
+    score2: "142/7",
+    status: "LIVE • India batting",
+    over: "28.4 Overs"
+  },
+  {
+    type: "upcoming",
+    team1: "🇮🇳 India",
+    team2: "🇿🇦 South Africa",
+    score1: "",
+    score2: "",
+    status: "Match starts soon",
+    over: "Upcoming Match"
+  },
+  {
+    type: "finished",
+    team1: "🇮🇳 India",
+    team2: "🇵🇰 Pakistan",
+    score1: "168/6",
+    score2: "150/9",
+    status: "India won",
+    over: "Match Finished"
+  },
+  {
+    type: "upcoming",
+    team1: "🏴 England",
+    team2: "🇳🇿 New Zealand",
+    score1: "",
+    score2: "",
+    status: "Upcoming match",
+    over: "Match Schedule"
+  }
 ];
 
-function render(list){
- const grid=document.getElementById("matchGrid");
- grid.innerHTML="";
- list.forEach(m=>{
-  grid.innerHTML+=`
-   <div class="card">
-    <div class="card-top">
-     <span>${m.tournament}</span>
-     <span class="${m.type==='live'?'live':''}">
-      ${m.type==='live'?'● LIVE':m.type==='upcoming'?'UPCOMING':'FINISHED'}
-     </span>
-    </div>
-    <div class="teams">
-     <div>
-      <div class="team">${m.a}</div>
-      <div class="team" style="margin-top:18px">${m.b}</div>
-     </div>
-     <div>
-      <div class="score">${m.sa}</div>
-      <div class="score" style="margin-top:18px">${m.sb}</div>
-     </div>
-    </div>
-    <div class="status">${m.status}</div>
-    <div class="card-bottom">${m.over}</div>
-   </div>`;
- });
+const matchesContainer = document.getElementById("matches");
+
+function render(list) {
+  matchesContainer.innerHTML = "";
+
+  if (list.length === 0) {
+    matchesContainer.innerHTML =
+      "<p style='text-align:center'>Koi match nahi mila.</p>";
+    return;
+  }
+
+  list.forEach(m => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    let statusClass = m.type;
+
+    card.innerHTML = `
+      <div class="card-top">
+        <span>🏏 International Cricket</span>
+        <span class="${statusClass}">${m.type.toUpperCase()}</span>
+      </div>
+
+      <div class="teams">
+        <div>${m.team1}</div>
+        <div class="score">${m.score1 || "VS"}<br>${m.score2 || ""}</div>
+        <div>${m.team2}</div>
+      </div>
+
+      <div class="status">${m.status}</div>
+      <div class="card-bottom">${m.over}</div>
+
+      ${m.type === "live" ? `
+        <button class="watch-btn" onclick="openLiveMatch()">
+          ▶ WATCH LIVE
+        </button>
+      ` : ""}
+    `;
+
+    matchesContainer.appendChild(card);
+  });
 }
 
-function filterMatches(type,btn){
- document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
- btn.classList.add("active");
- render(type==="all"?matches:matches.filter(m=>m.type===type));
+function filterMatches(type, btn) {
+  document.querySelectorAll(".tabs button").forEach(b => {
+    b.classList.remove("active");
+  });
+
+  btn.classList.add("active");
+
+  if (type === "all") {
+    render(matches);
+  } else {
+    render(matches.filter(m => m.type === type));
+  }
+}
+
+function openLiveMatch() {
+  document.getElementById("livePlayer").style.display = "block";
+}
+
+function closeLiveMatch() {
+  document.getElementById("livePlayer").style.display = "none";
+  document.getElementById("videoArea").innerHTML = "";
+}
+
+function playLiveVideo() {
+  const url = document.getElementById("videoLink").value.trim();
+  const area = document.getElementById("videoArea");
+
+  if (!url) {
+    alert("Pehle video link daalo!");
+    return;
+  }
+
+  if (
+    url.includes("youtube.com/embed/") ||
+    url.includes("youtube-nocookie.com/embed/")
+  ) {
+    area.innerHTML = `
+      <iframe src="${url}"
+      height="400"
+      allowfullscreen
+      style="border:0"></iframe>
+    `;
+  }
+  else if (url.endsWith(".mp4")) {
+    area.innerHTML = `
+      <video src="${url}" controls autoplay></video>
+    `;
+  }
+  else {
+    alert("YouTube Embed link ya direct MP4 link daalo.");
+  }
 }
 
 render(matches);
 </script>
+
 </body>
 </html>
