@@ -1,70 +1,372 @@
-function playLiveVideo() {
-  const url = document.getElementById("videoLink").value.trim();
-  const area = document.getElementById("videoArea");
 
-  if (!url) {
-    alert("Pehle video link daalo!");
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cricket Live Hub</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#07130c;
+  color:white;
+}
+
+header{
+  background:#10271a;
+  padding:20px;
+  text-align:center;
+  border-bottom:2px solid #25c765;
+}
+
+header h1{color:#25c765;margin:0}
+header p{color:#bbb}
+
+.hero{
+  padding:25px 15px;
+  text-align:center;
+  background:linear-gradient(135deg,#0c2917,#07130c);
+}
+
+.hero h2{font-size:28px}
+.hero span{color:#25c765}
+
+.tabs{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  padding:15px;
+  flex-wrap:wrap;
+}
+
+.tabs button{
+  background:#183322;
+  color:white;
+  border:1px solid #285a39;
+  padding:12px 18px;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.tabs button.active{
+  background:#25c765;
+  color:black;
+  font-weight:bold;
+}
+
+#matches{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:15px;
+  padding:20px;
+}
+
+.card{
+  background:#102017;
+  border:1px solid #23432d;
+  padding:18px;
+  border-radius:15px;
+}
+
+.card-top{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:15px;
+  color:#aaa;
+}
+
+.live{color:#ff4545;font-weight:bold}
+.upcoming{color:#ffcb50;font-weight:bold}
+.finished{color:#aaa;font-weight:bold}
+
+.teams{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  font-size:18px;
+  font-weight:bold;
+}
+
+.score{
+  text-align:right;
+  font-size:15px;
+  line-height:1.6;
+}
+
+.status{
+  margin-top:15px;
+  color:#25c765;
+}
+
+.card-bottom{
+  color:#aaa;
+  margin-top:10px;
+}
+
+.watch-btn{
+  width:100%;
+  margin-top:15px;
+  padding:13px;
+  background:#25c765;
+  color:#06140b;
+  border:0;
+  border-radius:10px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.watch-btn:hover{background:#42e580}
+
+footer{
+  text-align:center;
+  padding:25px;
+  color:#888;
+}
+
+/* Player */
+
+#livePlayer{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.96);
+  z-index:9999;
+  padding:15px;
+  overflow-y:auto;
+}
+
+.player-box{
+  max-width:850px;
+  margin:25px auto;
+  background:#102017;
+  padding:20px;
+  border-radius:15px;
+}
+
+.close-btn{
+  background:#ff4545;
+  color:white;
+  border:none;
+  padding:10px 15px;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+#videoArea iframe,
+#videoArea video{
+  width:100%;
+  margin-top:15px;
+  border-radius:12px;
+}
+
+@media(max-width:600px){
+  .teams{font-size:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🏏 Cricket Live Hub</h1>
+  <p>Cricket Scores • Matches • Updates</p>
+</header>
+
+<div class="hero">
+  <h2>Welcome to <span>Cricket Live Hub</span></h2>
+  <p>Cricket matches ek hi jagah dekho</p>
+</div>
+
+<div class="tabs">
+  <button class="active" onclick="filterMatches('all',this)">सभी मैच</button>
+  <button onclick="filterMatches('live',this)">🔴 लाइव</button>
+  <button onclick="filterMatches('upcoming',this)">आने वाले</button>
+  <button onclick="filterMatches('finished',this)">समाप्त</button>
+</div>
+
+<div id="matches"></div>
+
+<footer>
+  Cricket Live Hub © 2026
+</footer>
+
+<!-- Player Popup -->
+
+<div id="livePlayer">
+  <div class="player-box">
+
+    <button class="close-btn" onclick="closeLiveMatch()">
+      ✖ बंद करें
+    </button>
+
+    <h2>🏏 Live Cricket Player</h2>
+
+    <div id="videoArea"></div>
+
+    <p style="color:#aaa">
+      केवल अधिकृत वीडियो स्ट्रीम इस्तेमाल करें।
+    </p>
+
+  </div>
+</div>
+
+<script>
+
+/* Authorized live stream embed URL */
+const liveEmbed = "YOUR_AUTHORIZED_EMBED_URL";
+
+const matches = [
+  {
+    type:"live",
+    team1:"🇮🇳 India",
+    team2:"🇦🇺 Australia",
+    score1:"185/5",
+    score2:"142/7",
+    status:"LIVE • India batting",
+    over:"28.4 Overs"
+  },
+  {
+    type:"upcoming",
+    team1:"🇮🇳 India",
+    team2:"🇿🇦 South Africa",
+    score1:"",
+    score2:"",
+    status:"Match starts soon",
+    over:"Upcoming Match"
+  },
+  {
+    type:"finished",
+    team1:"🇮🇳 India",
+    team2:"🇵🇰 Pakistan",
+    score1:"168/6",
+    score2:"150/9",
+    status:"India won",
+    over:"Match Finished"
+  },
+  {
+    type:"upcoming",
+    team1:"🏴 England",
+    team2:"🇳🇿 New Zealand",
+    score1:"",
+    score2:"",
+    status:"Upcoming match",
+    over:"Match Schedule"
+  }
+];
+
+const matchesContainer =
+document.getElementById("matches");
+
+function render(list){
+
+  matchesContainer.innerHTML="";
+
+  if(list.length===0){
+    matchesContainer.innerHTML=
+    "<p style='text-align:center'>Koi match nahi mila.</p>";
     return;
   }
 
-  let embedUrl = "";
+  list.forEach(m=>{
 
-  try {
-    const parsed = new URL(url);
+    const card=document.createElement("div");
+    card.className="card";
 
-    // YouTube link
-    if (
-      parsed.hostname.includes("youtube.com") ||
-      parsed.hostname.includes("youtu.be")
-    ) {
-      let videoId = "";
+    card.innerHTML=`
+      <div class="card-top">
+        <span>🏏 International Cricket</span>
+        <span class="${m.type}">
+          ${m.type.toUpperCase()}
+        </span>
+      </div>
 
-      if (parsed.pathname.startsWith("/embed/")) {
-        videoId = parsed.pathname.split("/")[2];
-      } else if (parsed.hostname.includes("youtu.be")) {
-        videoId = parsed.pathname.substring(1);
-      } else {
-        videoId = parsed.searchParams.get("v");
-      }
+      <div class="teams">
+        <div>${m.team1}</div>
+        <div class="score">
+          ${m.score1||"VS"}<br>${m.score2||""}
+        </div>
+        <div>${m.team2}</div>
+      </div>
 
-      if (videoId) {
-        embedUrl =
-          "https://www.youtube.com/embed/" +
-          encodeURIComponent(videoId);
-      }
-    }
+      <div class="status">${m.status}</div>
+      <div class="card-bottom">${m.over}</div>
 
-    // Direct MP4 video
-    if (!embedUrl && parsed.pathname.toLowerCase().endsWith(".mp4")) {
-      area.innerHTML = `
-        <video controls autoplay playsinline
-          style="width:100%;margin-top:15px;border-radius:12px">
-          <source src="${parsed.href}" type="video/mp4">
-          आपका ब्राउज़र वीडियो नहीं चला सकता।
-        </video>
-      `;
-      return;
-    }
+      ${m.type==="live"?`
+        <button class="watch-btn"
+          onclick="openLiveMatch()">
+          ▶ WATCH LIVE
+        </button>
+      `:""}
+    `;
 
-  } catch (error) {
-    alert("Sahi video link daalo!");
-    return;
-  }
+    matchesContainer.appendChild(card);
+  });
+}
 
-  if (embedUrl) {
-    area.innerHTML = "";
+function filterMatches(type,btn){
 
-    const iframe = document.createElement("iframe");
-    iframe.src = embedUrl;
-    iframe.style.width = "100%";
-    iframe.style.height = "400px";
-    iframe.style.border = "0";
-    iframe.style.marginTop = "15px";
-    iframe.allow = "autoplay; encrypted-media; picture-in-picture";
-    iframe.allowFullscreen = true;
+  document.querySelectorAll(".tabs button")
+  .forEach(b=>b.classList.remove("active"));
 
-    area.appendChild(iframe);
-  } else {
-    alert("Valid YouTube ya direct MP4 link daalo.");
+  btn.classList.add("active");
+
+  if(type==="all"){
+    render(matches);
+  }else{
+    render(matches.filter(m=>m.type===type));
   }
 }
+
+function openLiveMatch(){
+
+  const player=document.getElementById("livePlayer");
+  const area=document.getElementById("videoArea");
+
+  player.style.display="block";
+  area.innerHTML="";
+
+  if(
+    !liveEmbed ||
+    liveEmbed==="YOUR_AUTHORIZED_EMBED_URL"
+  ){
+    area.innerHTML=`
+      <p style="color:#ffcb50">
+        अभी अधिकृत Live Embed लिंक सेट नहीं किया गया है।
+      </p>
+    `;
+    return;
+  }
+
+  const iframe=document.createElement("iframe");
+
+  iframe.src=liveEmbed;
+  iframe.style.width="100%";
+  iframe.style.height="450px";
+  iframe.style.border="0";
+  iframe.allow="autoplay; encrypted-media; picture-in-picture";
+  iframe.allowFullscreen=true;
+
+  area.appendChild(iframe);
+}
+
+function closeLiveMatch(){
+
+  document.getElementById("livePlayer")
+  .style.display="none";
+
+  document.getElementById("videoArea")
+  .innerHTML="";
+}
+
+render(matches);
+
+</script>
+
+</body>
+</html>
